@@ -117,3 +117,68 @@ Plan: 1 to add, 0 to change, 0 to destroy.
 
 Terraform обнаружил отсутствие контейнера при обновлении
 состояния и повторно создал его согласно конфигурации.
+
+## Задание 4. Переменные, count и outputs
+
+Созданы файлы variables.tf и outputs.tf.
+Добавлены переменные replicas и base_port.
+
+Первоначально запущены два контейнера:
+tf-web-1 — порт 8081
+tf-web-2 — порт 8082
+
+Затем выполнено масштабирование до четырёх контейнеров.
+
+Результат увеличения количества контейнеров:
+
+Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
+
+### Вывод terraform output и docker ps для четырёх контейнеров
+
+```
+container_names = [
+  "tf-web-1",
+  "tf-web-2",
+  "tf-web-3",
+  "tf-web-4",
+]
+urls = [
+  "http://localhost:8081",
+  "http://localhost:8082",
+  "http://localhost:8083",
+  "http://localhost:8084",
+]
+CONTAINER ID   IMAGE          COMMAND                  CREATED         STATUS         PORTS                  NAMES
+f61c21030077   1ee6c31b8203   "/docker-entrypoint.…"   4 minutes ago   Up 4 minutes   0.0.0.0:8084->80/tcp   tf-web-4
+c3db05255733   1ee6c31b8203   "/docker-entrypoint.…"   4 minutes ago   Up 4 minutes   0.0.0.0:8083->80/tcp   tf-web-3
+648a8e73fbab   1ee6c31b8203   "/docker-entrypoint.…"   7 minutes ago   Up 7 minutes   0.0.0.0:8081->80/tcp   tf-web-1
+2db13de0939f   1ee6c31b8203   "/docker-entrypoint.…"   7 minutes ago   Up 7 minutes   0.0.0.0:8082->80/tcp   tf-web-2
+```
+
+### Уменьшение количества контейнеров
+
+Количество контейнеров уменьшено с 4 до 1.
+
+Apply complete! Resources: 0 added, 0 changed, 3 destroyed.
+
+Остался контейнер tf-web-1 на порту 8081.
+
+### Ответы на вопросы
+
+1. Почему при переходе на count старый контейнер был удалён?
+
+При использовании count ресурс получил индекс,
+а имя контейнера изменилось с tf-web на tf-web-1.
+Изменение конфигурации потребовало замены контейнера.
+
+2. Какие контейнеры удалил Terraform при уменьшении replicas?
+
+Удалены tf-web-2, tf-web-3 и tf-web-4.
+Контейнер с индексом 0 продолжил работу.
+
+3. Чем передача -var удобнее правки main.tf?
+
+Параметр -var позволяет изменять значения переменных
+при запуске Terraform без редактирования исходной
+конфигурации. Это упрощает масштабирование
+и повторное использование инфраструктуры.

@@ -15,11 +15,12 @@ resource "docker_image" "nginx" {
 }
 
 resource "docker_container" "web" {
-  name  = "tf-web"
+  count = var.replicas
+  name  = "tf-web-${count.index + 1}"
   image = docker_image.nginx.image_id
 
   ports {
     internal = 80
-    external = 8081
+    external = var.base_port + count.index
   }
 }
